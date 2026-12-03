@@ -136,8 +136,30 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .xbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--stroke);background:transparent;color:var(--fg);display:inline-grid;place-items:center;cursor:pointer}
 .xbtn:hover{background:var(--glass-2)}
 
+/* Skript-Bibliothek */
+.chip.lib{cursor:pointer;color:var(--fg);font:600 13px var(--font-ui);max-width:min(62vw,420px)}
+.chip.lib:hover{background:rgba(16,40,34,.85)}
+.chip.lib svg.i{width:16px;height:16px;color:var(--dim)}
+.st{display:inline-flex;align-items:center;font:700 10.5px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.st[data-s="offen"]{background:rgba(255,255,255,.08);color:var(--dim)}
+.st[data-s="eingesprochen"]{background:rgba(255,201,61,.16);color:var(--gold)}
+.st[data-s="fertig"]{background:rgba(79,227,163,.16);color:var(--mint)}
+.st[data-s="online"]{background:var(--mint);color:#04261A}
+.libsheet{top:calc(16px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px));width:min(460px,calc(100% - 32px));border-radius:22px;padding:20px;overflow-y:auto}
+.libsum{display:flex;flex-wrap:wrap;gap:6px}
+.libgroup{font:700 12px var(--font-ui);color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin:4px 0 -4px}
+#libList{display:flex;flex-direction:column;gap:10px}
+.script{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;text-align:left;width:100%;box-sizing:border-box;
+  background:var(--glass-2);border:1px solid var(--stroke);border-radius:16px;padding:12px 14px;color:var(--fg);cursor:pointer;font-family:var(--font-ui)}
+.script:hover{border-color:rgba(79,227,163,.35)}
+.script[aria-current="true"]{border-color:var(--mint);background:rgba(79,227,163,.08)}
+.script .ttl{font-weight:700;font-size:15px;min-width:0;overflow-wrap:anywhere}
+.script .sub{grid-column:1/-1;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.curacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+
 @media (max-width:760px){
   :root{--readpos:30vh}
+  .libsheet{top:auto;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;max-height:70%;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .slider input[type=range]{width:64px}
   .slider{padding:0 6px}
   .ib{padding:0 10px}
@@ -172,6 +194,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 </svg>
 
 <div class="app" id="app">
@@ -183,7 +207,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
     <div class="progress" aria-hidden="true"><i id="progress"></i></div>
 
     <div class="top">
-      <span class="chip"><span class="brand" aria-hidden="true"></span><b id="sceneLabel">Szene 1</b></span>
+      <button class="chip lib" id="libBtn" type="button" aria-label="Skript wählen"><span class="brand" aria-hidden="true"></span><b id="scriptLabel">Skript</b><span class="st" id="scriptSt" data-s="offen">offen</span><svg class="i"><use href="#i-chev"/></svg></button>
       <span style="display:flex;gap:8px;min-width:0">
         <span class="chip recbadge" id="recbadge" hidden><span class="dot"></span><b id="recTime">0:00</b><span class="meter"><i id="meter"></i></span></span>
         <span class="chip hide-sm" id="meta"></span>
@@ -193,10 +217,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
     <div class="hint" id="hint"><kbd>Leertaste</kbd> Start/Pause &nbsp;·&nbsp; <kbd>↑</kbd><kbd>↓</kbd> Tempo &nbsp;·&nbsp; <kbd>R</kbd> Aufnehmen &nbsp;·&nbsp; <kbd>B</kbd> Szene zurück</div>
     <div class="countdown" id="countdown" hidden></div>
 
+    <aside class="sheet libsheet" id="lib" hidden aria-label="Skripte">
+      <h3><span>Skripte</span><button class="xbtn" id="closeLib" type="button" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></h3>
+      <div class="libsum" id="libSum"></div>
+      <div id="libList"></div>
+      <p class="note">Nach einer Aufnahme springt das Skript hier automatisch auf „eingesprochen“. „Fertig“ und „online“ trägt Claude ein, sobald das Video gebaut bzw. hochgeladen ist.</p>
+    </aside>
+
     <aside class="sheet takes" id="takes" hidden aria-label="Aufnahmen">
       <h3><span>Aufnahmen</span><button class="xbtn" id="closeTakes" type="button" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></h3>
       <label class="field">Mikrofon<select class="micsel" id="micsel"><option value="">Standard-Mikrofon</option></select></label>
-      <p class="note" id="recNote">Aufnehmen startet Aufnahme und Lauftext gleichzeitig. Jede Aufnahme wird als WAV (48 kHz, unkomprimiert) gespeichert und nach der Szene benannt, in der du angefangen hast. Versprecher? Stopp, „Szene zurück“ und neu aufnehmen. Am iPhone: „Sichern / Teilen“ → „In Dateien sichern“ (oder direkt an Claude, AirDrop, Drive). Externe Mikros (USB-C, Lightning, Bluetooth) erscheinen oben in der Liste, sobald sie eingesteckt sind.</p>
+      <p class="note" id="recNote">Aufnehmen startet Aufnahme und Lauftext gleichzeitig. Danach kannst du jede Aufnahme anhören und als MP3 oder WAV herunterladen, z. B. CutFinance_short01_Take1.mp3. Am iPhone landet der Download in Dateien → Downloads, am PC im Download-Ordner. Versprecher? Kurz Pause machen und den ganzen Satz nochmal sagen, Claude schneidet das raus. Externe Mikros (USB-C, Lightning, Bluetooth) erscheinen oben in der Liste, sobald sie eingesteckt sind.</p>
       <div id="takeList"></div>
     </aside>
 
@@ -206,7 +237,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
       <textarea id="src" spellcheck="false" aria-label="Sprechertext"></textarea>
       <div class="row">
         <button class="pill accent" id="apply" type="button">Übernehmen</button>
-        <button class="pill" id="restore" type="button">Video 1 wiederherstellen</button>
+        <button class="pill" id="restore" type="button">Original wiederherstellen</button>
       </div>
     </div>
   </div>
@@ -214,6 +245,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
   <div class="dock" id="bar">
     <button class="play" id="play" type="button" aria-label="Start"><svg class="i"><use href="#i-play"/></svg></button>
     <button class="ib recb" id="rec" type="button" data-tip="Aufnahme + Lauftext (R)"><span class="rdot"></span><span id="recLabel" class="hide-sm">Aufnehmen</span></button>
+    <button class="ib" id="libBtn2" type="button" aria-label="Skripte" data-tip="Skripte"><svg class="i"><use href="#i-list"/></svg></button>
     <button class="ib" id="takesBtn" type="button" data-tip="Aufnahmen"><svg class="i"><use href="#i-wave"/></svg><span class="badge" id="takeCount" data-n="0">0</span></button>
     <span class="sep"></span>
     <button class="ib" id="back" type="button" aria-label="Szene zurück" data-tip="Szene zurück (B)"><svg class="i"><use href="#i-back"/></svg></button>
@@ -229,106 +261,33 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script type="application/json" id="libData">{"skripte": [{"id": "short01", "title": "100 € im Monat, 40 Jahre", "type": "Short", "status": "offen", "note": "Animation fertig, Stimme fehlt", "text": "*Hundert Euro* im Monat. Was wird daraus? [Pause]\n\n*Sieben Prozent* pro Jahr. *Vierzig Jahre* lang. [Pause]\n\nAm Anfang passiert … fast *nichts*. [Pause]\n\nAber in *Jahr neunzehn*: Deine Zinsen überholen deine Einzahlungen.\n\nUnd dann … *explodiert* es. [Pause]\n\n*Zweihundertachtundvierzigtausend Euro.*\n\nEingezahlt hast du nur *achtundvierzigtausend*. Der Rest: *Zinseszins*.\n\nZeit schlägt Geld.\n\nUnd du? Wie viel legst du jeden Monat zur Seite?"}, {"id": "short02", "title": "1 Cent oder 1 Million?", "type": "Short", "status": "offen", "note": "Skript fertig", "text": "*Eine Million Euro* sofort. Oder *ein Cent*, der sich dreißig Tage lang jeden Tag verdoppelt. Was nimmst du? [Pause]\n\nFast alle nehmen die Million.\n\nNach zwanzig Tagen hat der Cent gerade mal *fünftausendzweihundert Euro*. Schlechter Deal, oder?\n\nAber dann … [Pause]\n\nTag fünfundzwanzig: *hundertsiebenundsechzigtausend Euro*.\n\nTag dreißig: *über fünf Komma drei Millionen Euro*.\n\nDas ist die Macht vom Verdoppeln. Und genau so funktioniert der *Zinseszins*, nur langsamer.\n\nHättest du den Cent genommen?"}, {"id": "short03", "title": "Anna vs. Ben", "type": "Short", "status": "offen", "note": "Skript fertig · Annahme 7 % pro Jahr", "text": "*Anna* investiert ab zwanzig jeden Monat *hundert Euro*. Nach zehn Jahren hört sie auf. Für immer.\n\n*Ben* fängt erst mit dreißig an. Dafür zahlt er *fünfunddreißig Jahre* lang ein, bis fünfundsechzig.\n\nAnna hat *zwölftausend Euro* eingezahlt. Ben *zweiundvierzigtausend*.\n\nBei sieben Prozent pro Jahr: Wer hat mit fünfundsechzig mehr? [Pause]\n\nBen: rund *hundertzweiundsiebzigtausend Euro*.\n\nAnna: rund *hundertvierundachtzigtausend Euro*.\n\nAnna hat dreißigtausend Euro *weniger* eingezahlt und hat trotzdem *mehr*. Weil ihr Geld zehn Jahre länger Zeit hatte.\n\nWärst du eher Anna oder Ben?"}, {"id": "short04", "title": "Die 72er-Regel", "type": "Short", "status": "offen", "note": "Skript fertig", "text": "Wann *verdoppelt* sich dein Geld? Dafür gibt's einen Trick: die *72er-Regel*.\n\nTeile zweiundsiebzig durch deinen Zinssatz.\n\nBei *sieben Prozent* pro Jahr: zweiundsiebzig durch sieben, also ungefähr *zehn Jahre*. [Pause]\n\nAus zehntausend Euro werden so rund *zwanzigtausend*. Nach zwanzig Jahren fast *vierzigtausend*. Nach dreißig Jahren fast *achtzigtausend*.\n\nUnd auf dem Sparbuch mit einem Prozent? *Zweiundsiebzig Jahre.* [Pause]\n\nMerk dir die zweiundsiebzig. Wie viel Zinsen bekommst du gerade?"}, {"id": "video01", "title": "Der Zinseszinseffekt", "type": "Video", "status": "offen", "note": "Langvideo · ca. 7–8 min · Szene für Szene aufnehmen", "text": "## Szene 1 · Hook\nStell dir vor, du darfst wählen: Entweder du bekommst *sofort eine Million Euro*. Oder du bekommst *einen Cent*, und der verdoppelt sich 30 Tage lang jeden Tag.\n\nDie meisten nehmen die Million. Ist ja logisch, oder? [Pause]\n\nNach 20 Tagen hast du gerade mal 5.242 Euro. Sieht nach einem schlechten Deal aus. Aber dann … [Pause]\n\n… am Tag 30 hast du über *5,3 Millionen Euro*.\n\nGenau dieses Prinzip steckt hinter dem *Zinseszinseffekt*. Er ist einer der wichtigsten Gründe, warum manche Menschen reich werden und andere nicht. Und heute verstehst du ihn in wenigen Minuten.\n\n## Disclaimer\nKurz vorab: Auf Cut Finance gibt's *keine Finanzberatung*. Ich erkläre dir nur, wie Dinge funktionieren. Was du mit deinem Geld machst, entscheidest du selbst.\n\n## Szene 2 · Was ist Zins?\nErst mal ganz einfach: Wenn du Geld anlegst, bekommst du dafür eine Belohnung. Bei der Bank heißt die *Zins*, bei Aktien und ETFs *Rendite*. Das Prinzip ist das gleiche.\n\nSagen wir, du legst *1.000 Euro* an und bekommst *7 % pro Jahr*. Dann bekommst du nach einem Jahr *70 Euro* dazu.\n\nJetzt kommt die entscheidende Frage: *Was passiert mit diesen 70 Euro?* [Pause]\n\n## Szene 3 · Zins vs. Zinseszins\nMax nimmt seine 70 Euro jedes Jahr raus und gönnt sich was. Er bekommt also jedes Jahr wieder 70 Euro, immer nur auf seine ursprünglichen 1.000 Euro. Das nennt man *einfachen Zins*.\n\nLena lässt die 70 Euro einfach drin. Im zweiten Jahr bekommt sie deshalb Zinsen auf *1.070 Euro*, also schon *74,90 Euro*. Im dritten Jahr noch mehr. Sie bekommt *Zinsen auf ihre Zinsen*. Und genau das ist der *Zinseszins*.\n\nAm Anfang ist der Unterschied winzig. Nach 10 Jahren hat Max 1.700 Euro, Lena knapp 1.970 Euro. Kaum der Rede wert.\n\nAber nach *40 Jahren*? [Pause]\nMax: *3.800 Euro*.\nLena: *fast 15.000 Euro*.\n\nGleiches Startgeld, gleicher Zinssatz, nur weil Lena ihre Zinsen arbeiten lässt, hat sie am Ende *fast viermal so viel*.\n\n## Szene 4 · Der Schneeball\nMan kann sich den Zinseszins wie einen *Schneeball* vorstellen. Am Anfang ist er klein, und er nimmt pro Umdrehung nur ein bisschen Schnee mit. Aber je größer er wird, desto mehr bleibt bei jeder Umdrehung hängen.\n\nDeshalb sieht die Kurve so aus: [Pause]\n\nLange passiert scheinbar nichts. Und genau da geben viele auf. Der Großteil des Wachstums passiert aber *am Ende*. Bei Lena kommen die meisten Euro erst in den letzten 10 Jahren dazu.\n\n## Szene 5 · Die 72er-Regel\nKleiner Trick zum Angeben: die *72er-Regel*. Teile 72 durch deinen Zinssatz, dann weißt du ungefähr, nach wie vielen Jahren sich dein Geld *verdoppelt*.\n\nBei 7 % sind das 72 geteilt durch 7, also ungefähr *10 Jahre*.\n\nDu siehst: Alle zehn Jahre verdoppelt es sich, und mit jeder Verdopplung wird der Sprung *größer*.\n\nZum Vergleich: Bei 1 % Zinsen auf dem Sparbuch dauert eine Verdopplung *72 Jahre*.\n\n## Szene 6 · Anna vs. Ben\nJetzt wird's richtig spannend. Hier sind Anna und Ben.\n\n*Anna* fängt mit *20* an, jeden Monat *100 Euro* zu investieren. Aber nur *10 Jahre lang*. Mit 30 hört sie auf und zahlt *nie wieder* etwas ein. Insgesamt hat sie *12.000 Euro* eingezahlt.\n\n*Ben* denkt sich mit 20: „Hab noch Zeit.“ Er fängt erst mit *30* an, aber dafür zahlt er *35 Jahre lang* jeden Monat 100 Euro ein, bis 65. Insgesamt *42.000 Euro*. Mehr als das Dreifache von Anna.\n\nWer hat mit 65 mehr? Rate mal kurz. [Pause]\n\n*Ben: rund 172.000 Euro.*\n*Anna: rund 184.000 Euro.*\n\nAnna hat *30.000 Euro weniger eingezahlt* und hat am Ende *trotzdem mehr*. Einfach, weil ihr Geld *10 Jahre länger Zeit* hatte, zu wachsen.\n\nUnd wenn Anna einfach weitergemacht hätte, von 20 bis 65 durchgehend 100 Euro im Monat? Dann hätte sie mit 65 *über 355.000 Euro*, obwohl sie nur 54.000 Euro eingezahlt hat. Den Rest hat der Zinseszins erledigt.\n\n## Szene 7 · Was den Zinseszins bremst\nGanz so einfach ist es natürlich nicht. Drei Dinge bremsen deinen Schneeball:\n\n*Erstens: Kosten.* Teure Fonds oder hohe Gebühren nehmen dir jedes Jahr ein Stück weg. Und auch das wirkt mit Zinseszins, nur leider gegen dich. Darum sind günstige ETFs so beliebt. Dazu gibt's ein eigenes Video.\n\n*Zweitens: Schwankungen.* 7 % pro Jahr ist ein *Durchschnitt*. In manchen Jahren geht es 20 % runter, in anderen 25 % rauf. Wer in einem Crash panisch verkauft, unterbricht den Schneeball.\n\n*Drittens: Inflation.* Die Preise steigen, also sind 184.000 Euro in 45 Jahren weniger wert als heute. Das Wachstum ist trotzdem echt, aber man sollte es im Kopf behalten.\n\n## Szene 8 · Zusammenfassung\nAlso, was nimmst du mit?\n\n*Eins:* Zinseszins heißt, du bekommst Zinsen auf deine Zinsen. Dein Geld arbeitet für dich, und das Geld, das es verdient, arbeitet auch.\n\n*Zwei:* Am Anfang passiert wenig, am Ende sehr viel. Geduld ist alles.\n\n*Drei:* Der wichtigste Faktor ist nicht, wie viel du anlegst, sondern *wie früh* du anfängst. Selbst kleine Beträge können über Jahrzehnte richtig groß werden.\n\n## Szene 9 · Outro\nWenn du wissen willst, wo man so einen Schneeball am besten rollen lässt: Im nächsten Video erkläre ich dir, *was ein ETF ist* und warum er so beliebt ist.\n\nAbonnier *Cut Finance*, damit du's nicht verpasst. Und schreib mir in die Kommentare: Wärst du eher Anna oder Ben?\n\nUnd wie immer: Das hier war *keine Finanzberatung*, sondern nur eine Erklärung. Bevor du Geld anlegst, informier dich gut. Bis zum nächsten Mal!"}]}</script>
 <script>
-const DEFAULT_TEXT = `## Szene 1 · Hook
-Stell dir vor, du darfst wählen: Entweder du bekommst *sofort eine Million Euro*. Oder du bekommst *einen Cent*, und der verdoppelt sich 30 Tage lang jeden Tag.
-
-Die meisten nehmen die Million. Ist ja logisch, oder? [Pause]
-
-Nach 20 Tagen hast du gerade mal 5.242 Euro. Sieht nach einem schlechten Deal aus. Aber dann … [Pause]
-
-… am Tag 30 hast du über *5,3 Millionen Euro*.
-
-Genau dieses Prinzip steckt hinter dem *Zinseszinseffekt*. Er ist einer der wichtigsten Gründe, warum manche Menschen reich werden und andere nicht. Und heute verstehst du ihn in wenigen Minuten.
-
-## Disclaimer
-Kurz vorab: Auf Cut Finance gibt's *keine Finanzberatung*. Ich erkläre dir nur, wie Dinge funktionieren. Was du mit deinem Geld machst, entscheidest du selbst.
-
-## Szene 2 · Was ist Zins?
-Erst mal ganz einfach: Wenn du Geld anlegst, bekommst du dafür eine Belohnung. Bei der Bank heißt die *Zins*, bei Aktien und ETFs *Rendite*. Das Prinzip ist das gleiche.
-
-Sagen wir, du legst *1.000 Euro* an und bekommst *7 % pro Jahr*. Dann bekommst du nach einem Jahr *70 Euro* dazu.
-
-Jetzt kommt die entscheidende Frage: *Was passiert mit diesen 70 Euro?* [Pause]
-
-## Szene 3 · Zins vs. Zinseszins
-Max nimmt seine 70 Euro jedes Jahr raus und gönnt sich was. Er bekommt also jedes Jahr wieder 70 Euro, immer nur auf seine ursprünglichen 1.000 Euro. Das nennt man *einfachen Zins*.
-
-Lena lässt die 70 Euro einfach drin. Im zweiten Jahr bekommt sie deshalb Zinsen auf *1.070 Euro*, also schon *74,90 Euro*. Im dritten Jahr noch mehr. Sie bekommt *Zinsen auf ihre Zinsen*. Und genau das ist der *Zinseszins*.
-
-Am Anfang ist der Unterschied winzig. Nach 10 Jahren hat Max 1.700 Euro, Lena knapp 1.970 Euro. Kaum der Rede wert.
-
-Aber nach *40 Jahren*? [Pause]
-Max: *3.800 Euro*.
-Lena: *fast 15.000 Euro*.
-
-Gleiches Startgeld, gleicher Zinssatz, nur weil Lena ihre Zinsen arbeiten lässt, hat sie am Ende *fast viermal so viel*.
-
-## Szene 4 · Der Schneeball
-Man kann sich den Zinseszins wie einen *Schneeball* vorstellen. Am Anfang ist er klein, und er nimmt pro Umdrehung nur ein bisschen Schnee mit. Aber je größer er wird, desto mehr bleibt bei jeder Umdrehung hängen.
-
-Deshalb sieht die Kurve so aus: [Pause]
-
-Lange passiert scheinbar nichts. Und genau da geben viele auf. Der Großteil des Wachstums passiert aber *am Ende*. Bei Lena kommen die meisten Euro erst in den letzten 10 Jahren dazu.
-
-## Szene 5 · Die 72er-Regel
-Kleiner Trick zum Angeben: die *72er-Regel*. Teile 72 durch deinen Zinssatz, dann weißt du ungefähr, nach wie vielen Jahren sich dein Geld *verdoppelt*.
-
-Bei 7 % sind das 72 geteilt durch 7, also ungefähr *10 Jahre*.
-
-Du siehst: Alle zehn Jahre verdoppelt es sich, und mit jeder Verdopplung wird der Sprung *größer*.
-
-Zum Vergleich: Bei 1 % Zinsen auf dem Sparbuch dauert eine Verdopplung *72 Jahre*.
-
-## Szene 6 · Anna vs. Ben
-Jetzt wird's richtig spannend. Hier sind Anna und Ben.
-
-*Anna* fängt mit *20* an, jeden Monat *100 Euro* zu investieren. Aber nur *10 Jahre lang*. Mit 30 hört sie auf und zahlt *nie wieder* etwas ein. Insgesamt hat sie *12.000 Euro* eingezahlt.
-
-*Ben* denkt sich mit 20: „Hab noch Zeit.“ Er fängt erst mit *30* an, aber dafür zahlt er *35 Jahre lang* jeden Monat 100 Euro ein, bis 65. Insgesamt *42.000 Euro*. Mehr als das Dreifache von Anna.
-
-Wer hat mit 65 mehr? Rate mal kurz. [Pause]
-
-*Ben: rund 172.000 Euro.*
-*Anna: rund 184.000 Euro.*
-
-Anna hat *30.000 Euro weniger eingezahlt* und hat am Ende *trotzdem mehr*. Einfach, weil ihr Geld *10 Jahre länger Zeit* hatte, zu wachsen.
-
-Und wenn Anna einfach weitergemacht hätte, von 20 bis 65 durchgehend 100 Euro im Monat? Dann hätte sie mit 65 *über 355.000 Euro*, obwohl sie nur 54.000 Euro eingezahlt hat. Den Rest hat der Zinseszins erledigt.
-
-## Szene 7 · Was den Zinseszins bremst
-Ganz so einfach ist es natürlich nicht. Drei Dinge bremsen deinen Schneeball:
-
-*Erstens: Kosten.* Teure Fonds oder hohe Gebühren nehmen dir jedes Jahr ein Stück weg. Und auch das wirkt mit Zinseszins, nur leider gegen dich. Darum sind günstige ETFs so beliebt. Dazu gibt's ein eigenes Video.
-
-*Zweitens: Schwankungen.* 7 % pro Jahr ist ein *Durchschnitt*. In manchen Jahren geht es 20 % runter, in anderen 25 % rauf. Wer in einem Crash panisch verkauft, unterbricht den Schneeball.
-
-*Drittens: Inflation.* Die Preise steigen, also sind 184.000 Euro in 45 Jahren weniger wert als heute. Das Wachstum ist trotzdem echt, aber man sollte es im Kopf behalten.
-
-## Szene 8 · Zusammenfassung
-Also, was nimmst du mit?
-
-*Eins:* Zinseszins heißt, du bekommst Zinsen auf deine Zinsen. Dein Geld arbeitet für dich, und das Geld, das es verdient, arbeitet auch.
-
-*Zwei:* Am Anfang passiert wenig, am Ende sehr viel. Geduld ist alles.
-
-*Drei:* Der wichtigste Faktor ist nicht, wie viel du anlegst, sondern *wie früh* du anfängst. Selbst kleine Beträge können über Jahrzehnte richtig groß werden.
-
-## Szene 9 · Outro
-Wenn du wissen willst, wo man so einen Schneeball am besten rollen lässt: Im nächsten Video erkläre ich dir, *was ein ETF ist* und warum er so beliebt ist.
-
-Abonnier *Cut Finance*, damit du's nicht verpasst. Und schreib mir in die Kommentare: Wärst du eher Anna oder Ben?
-
-Und wie immer: Das hier war *keine Finanzberatung*, sondern nur eine Erklärung. Bevor du Geld anlegst, informier dich gut. Bis zum nächsten Mal!`;
+const LIB = JSON.parse(document.getElementById('libData').textContent).skripte;
+const STATI = ['offen', 'eingesprochen', 'fertig', 'online'];
 
 const $ = id => document.getElementById(id);
+// Speichert auf dem Gerät; wenn der Browser das sperrt, wenigstens bis zum Neuladen im Speicher
+const mem = {};
 const store = {
-  get(k, d){ try { const v = localStorage.getItem('cfp_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v){ try { localStorage.setItem('cfp_' + k, JSON.stringify(v)); } catch {} }
+  get(k, d){ if (k in mem) return mem[k]; try { const v = localStorage.getItem('cfp_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ mem[k] = v; try { localStorage.setItem('cfp_' + k, JSON.stringify(v)); } catch {} },
+  del(k){ delete mem[k]; try { localStorage.removeItem('cfp_' + k); } catch {} }
 };
 
+// ---------- Skript-Bibliothek ----------
+// Status aus skripte.json (pflegt Claude) + lokaler Status auf diesem Gerät (z. B. nach einer Aufnahme); der weitere zählt.
+const rank = s => Math.max(0, STATI.indexOf(s));
+const localSt = () => store.get('status', {});
+function statusOf(sc){ const l = localSt()[sc.id]; return rank(l) > rank(sc.status) ? l : (sc.status || 'offen'); }
+function setLocalStatus(id, s){ const m = localSt(); if (s) m[id] = s; else delete m[id]; store.set('status', m); }
+const origOf = id => (LIB.find(x => x.id === id) || LIB[0] || { text: '' }).text;
+const textOf = id => store.get('txt_' + id, null) ?? origOf(id);
+let cur = LIB.find(x => x.id === store.get('script', '')) || LIB.find(x => statusOf(x) === 'offen') || LIB[0];
+
 const state = {
-  src: store.get('src', DEFAULT_TEXT),
+  src: cur ? textOf(cur.id) : '',
   wpm: store.get('wpm', 140),
   fs: store.get('fs', window.innerWidth < 640 ? 32 : 44),
   mirror: store.get('mirror', false),
@@ -383,10 +342,52 @@ function updateMeta(){
   const total = state.words / state.wpm * 60;
   const span = textSpan();
   const done = Math.min(1, Math.max(0, sc.scrollTop / span));
-  $('meta').innerHTML = `<b>${fmtTime(total * (1 - done))}</b> übrig · ${fmtTime(total)}`;
+  const scn = currentScene();
+  $('meta').innerHTML = (scn !== 'Start' ? esc(scn) + ' · ' : '') + `<b>${fmtTime(total * (1 - done))}</b> übrig · ${fmtTime(total)}`;
   $('progress').style.width = (done * 100).toFixed(2) + '%';
-  $('sceneLabel').textContent = currentScene();
 }
+
+const wordsIn = t => (t.replace(/\[Pause\]|##.*$/gim, '').match(/[\wÄÖÜäöüß€%.,]+/g) || []).length;
+function renderHead(){
+  if (!cur) return;
+  const s = statusOf(cur);
+  $('scriptLabel').textContent = (cur.type === 'Short' ? 'Short · ' : 'Video · ') + cur.title;
+  $('scriptSt').dataset.s = s; $('scriptSt').textContent = s;
+}
+function renderLib(){
+  const counts = STATI.map(s => [s, LIB.filter(x => statusOf(x) === s).length]).filter(([, n]) => n);
+  $('libSum').innerHTML = counts.map(([s, n]) => `<span class="st" data-s="${s}">${n} ${s}</span>`).join('');
+  let html = '';
+  for (const type of ['Short', 'Video']){
+    const items = LIB.filter(x => x.type === type);
+    if (!items.length) continue;
+    html += `<div class="libgroup">${type === 'Short' ? 'Shorts' : 'Langvideos'}</div>`;
+    for (const x of items){
+      const s = statusOf(x), secs = wordsIn(textOf(x.id)) / state.wpm * 60, isCur = cur && x.id === cur.id;
+      html += `<button class="script" type="button" data-id="${esc(x.id)}" aria-current="${isCur}">
+        <span class="ttl">${esc(x.title)}</span><span class="st" data-s="${s}">${s}</span>
+        <span class="sub">ca. ${fmtTime(secs)} Sprechzeit${x.note ? ' · ' + esc(x.note) : ''}${store.get('txt_' + x.id, null) !== null ? ' · lokal bearbeitet' : ''}</span>
+      </button>`;
+      if (isCur){
+        const l = localSt()[x.id];
+        html += `<div class="curacts">` +
+          (rank(s) < 1 ? `<button class="pill" type="button" data-mark="eingesprochen">Als eingesprochen markieren</button>` : '') +
+          (l ? `<button class="pill" type="button" data-mark="">Meine Markierung zurücksetzen</button>` : '') + `</div>`;
+      }
+    }
+  }
+  $('libList').innerHTML = html;
+  $('libList').querySelectorAll('[data-id]').forEach(b => b.onclick = () => selectScript(b.dataset.id));
+  $('libList').querySelectorAll('[data-mark]').forEach(b => b.onclick = () => { setLocalStatus(cur.id, b.dataset.mark || null); renderHead(); renderLib(); });
+}
+function selectScript(id){
+  if (rec.on) return;
+  const x = LIB.find(y => y.id === id); if (!x) return;
+  pause(); cur = x; store.set('script', id);
+  state.src = textOf(id); renderText(); $('scroller').scrollTop = 0; updateMeta();
+  renderHead(); renderLib(); $('lib').hidden = true;
+}
+function toggleLib(){ const h = !$('lib').hidden; $('lib').hidden = h; if (!h){ $('takes').hidden = true; renderLib(); } }
 
 // Abspielen
 let raf = 0, wakeLock = null;
@@ -464,11 +465,16 @@ $('full').onclick = async () => {
 };
 $('edit').onclick = () => { pause(); $('src').value = state.src; $('editor').hidden = false; $('src').focus(); };
 $('cancel').onclick = () => { $('editor').hidden = true; };
-$('restore').onclick = () => { $('src').value = DEFAULT_TEXT; };
+$('restore').onclick = () => { $('src').value = origOf(cur.id); };
 $('apply').onclick = () => {
-  state.src = $('src').value.trim() || DEFAULT_TEXT; store.set('src', state.src);
+  const v = $('src').value.trim();
+  if (!v || v === origOf(cur.id).trim()) { store.del('txt_' + cur.id); state.src = origOf(cur.id); }
+  else { state.src = v; store.set('txt_' + cur.id, v); }
   $('editor').hidden = true; renderText(); $('scroller').scrollTop = 0; updateMeta();
 };
+$('libBtn').onclick = toggleLib;
+$('libBtn2').onclick = toggleLib;
+$('closeLib').onclick = () => $('lib').hidden = true;
 
 // Tippen auf den Text = Start/Pause (aber nicht beim Wischen)
 let touchY = null;
@@ -512,6 +518,22 @@ function encodeWav(chunks, rate){
   return new Blob([buf], { type: 'audio/wav' });
 }
 
+// MP3 (Mono, 192 kbit/s) mit lamejs
+function encodeMp3(chunks, rate){
+  const enc = new lamejs.Mp3Encoder(1, rate, 192), out = [], B = 1152;
+  let carry = new Int16Array(0);
+  for (const c of chunks){
+    const pcm = new Int16Array(carry.length + c.length); pcm.set(carry);
+    for (let i = 0; i < c.length; i++){ const s = Math.max(-1, Math.min(1, c[i])); pcm[carry.length + i] = s < 0 ? s * 0x8000 : s * 0x7FFF; }
+    const full = pcm.length - (pcm.length % B);
+    for (let i = 0; i < full; i += B){ const m = enc.encodeBuffer(pcm.subarray(i, i + B)); if (m.length) out.push(new Uint8Array(m)); }
+    carry = pcm.slice(full);
+  }
+  if (carry.length){ const m = enc.encodeBuffer(carry); if (m.length) out.push(new Uint8Array(m)); }
+  const end = enc.flush(); if (end.length) out.push(new Uint8Array(end));
+  return new Blob(out, { type: 'audio/mpeg' });
+}
+
 async function fillMics(){
   try {
     const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
@@ -521,7 +543,6 @@ async function fillMics(){
   } catch {}
 }
 $('micsel').onchange = e => store.set('mic', e.target.value);
-
 function recFail(msg){
   $('takes').hidden = false;
   $('recNote').innerHTML = msg;
@@ -565,45 +586,59 @@ function stopRec(){
   if (!rec.on) return;
   rec.on = false; clearInterval(rec.timer);
   rec.node.disconnect(); rec.stream.getTracks().forEach(t => t.stop()); rec.ctx.close();
-  const blob = encodeWav(rec.chunks, rec.rate);
+  // Beide Formate bereitstellen: WAV immer, MP3 wenn lamejs geladen ist
+  const wav = encodeWav(rec.chunks, rec.rate);
+  let mp3 = null;
+  try { if (typeof lamejs !== 'undefined') mp3 = encodeMp3(rec.chunks, rec.rate); } catch {}
   const secs = rec.chunks.reduce((a, c) => a + c.length, 0) / rec.rate;
-  const key = slug(rec.scene) || 'Aufnahme'; rec.n[key] = (rec.n[key] || 0) + 1;
-  rec.takes.unshift({ name: `CutFinance_${key}_Take${rec.n[key]}.wav`, url: URL.createObjectURL(blob), blob, secs });
+  const sceneKey = rec.scene && rec.scene !== 'Start' ? '_' + slug(rec.scene) : '';
+  const key = (cur ? cur.id : 'Aufnahme') + sceneKey; rec.n[key] = (rec.n[key] || 0) + 1;
+  const base = `CutFinance_${key}_Take${rec.n[key]}`;
+  rec.takes.unshift({ base, secs,
+    files: { mp3: mp3 && { blob: mp3, url: URL.createObjectURL(mp3) }, wav: { blob: wav, url: URL.createObjectURL(wav) } } });
+  // Aufnahme ab 5 Sekunden zählt: Skript auf diesem Gerät als eingesprochen markieren
+  if (cur && secs >= 5 && rank(statusOf(cur)) < 1){ setLocalStatus(cur.id, 'eingesprochen'); renderHead(); }
   $('rec').classList.remove('on'); $('recLabel').textContent = 'Aufnehmen'; $('recbadge').hidden = true;
   pause(); renderTakes(); $('takes').hidden = false;
 }
 const toggleRec = () => rec.on ? stopRec() : startRec();
 
 const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.wav', { type: 'audio/wav' })] })); } catch { return false; } })();
-async function saveTake(t){
-  if (canShareFiles){
-    try { await navigator.share({ files: [new File([t.blob], t.name, { type: 'audio/wav' })], title: t.name }); return; }
-    catch (e) { if (e && e.name === 'AbortError') return; }
-  }
-  const a = document.createElement('a'); a.href = t.url; a.download = t.name; document.body.appendChild(a); a.click(); a.remove();
+const fmtSize = b => (b.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
+// Teilen bleibt als Zusatz (z. B. AirDrop); Herunterladen sind echte Download-Links
+async function shareTake(t){
+  const f = t.files.mp3 || t.files.wav, ext = t.files.mp3 ? 'mp3' : 'wav';
+  try { await navigator.share({ files: [new File([f.blob], `${t.base}.${ext}`, { type: f.blob.type })], title: t.base }); } catch {}
 }
 function renderTakes(){
   $('takeCount').textContent = rec.takes.length; $('takeCount').dataset.n = rec.takes.length;
-  $('takeList').innerHTML = rec.takes.map((t, i) => `
+  $('takeList').innerHTML = rec.takes.map((t, i) => {
+    const play = (t.files.mp3 || t.files.wav).url;
+    const dl = ext => t.files[ext]
+      ? `<a class="pill${ext === 'mp3' ? ' accent' : ''}" href="${t.files[ext].url}" download="${esc(t.base)}.${ext}"><svg class="i"><use href="#i-down"/></svg>${ext.toUpperCase()} <small style="opacity:.7">${fmtSize(t.files[ext].blob)}</small></a>` : '';
+    return `
     <div class="take">
-      <span class="name">${esc(t.name)}</span><span class="dur">${fmtTime(t.secs)}</span>
-      <audio controls preload="metadata" src="${t.url}"></audio>
+      <span class="name">${esc(t.base)}</span><span class="dur">${fmtTime(t.secs)}</span>
+      <audio controls preload="metadata" src="${play}"></audio>
       <div class="acts">
-        <button class="pill accent" type="button" data-save="${i}"><svg class="i"><use href="#i-down"/></svg>${canShareFiles ? 'Sichern / Teilen' : 'Speichern'}</button>
-        <button class="pill" type="button" data-del="${i}"><svg class="i"><use href="#i-trash"/></svg>Löschen</button>
+        ${dl('mp3')}${dl('wav')}
+        ${canShareFiles ? `<button class="pill" type="button" data-share="${i}">Teilen</button>` : ''}
+        <button class="pill" type="button" data-del="${i}" aria-label="Löschen"><svg class="i"><use href="#i-trash"/></svg></button>
       </div>
-    </div>`).join('') || '<div class="empty">Noch keine Aufnahmen.</div>';
-  $('takeList').querySelectorAll('[data-save]').forEach(b => b.onclick = () => saveTake(rec.takes[+b.dataset.save]));
+    </div>`; }).join('') || '<div class="empty">Noch keine Aufnahmen.</div>';
+  $('takeList').querySelectorAll('[data-share]').forEach(b => b.onclick = () => shareTake(rec.takes[+b.dataset.share]));
   $('takeList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-    const t = rec.takes.splice(+b.dataset.del, 1)[0]; URL.revokeObjectURL(t.url); renderTakes();
+    const t = rec.takes.splice(+b.dataset.del, 1)[0];
+    for (const f of Object.values(t.files)) if (f) URL.revokeObjectURL(f.url);
+    renderTakes();
   });
 }
 $('rec').onclick = toggleRec;
-$('takesBtn').onclick = () => { $('takes').hidden = !$('takes').hidden; if (!$('takes').hidden) fillMics(); };
+$('takesBtn').onclick = () => { $('takes').hidden = !$('takes').hidden; if (!$('takes').hidden){ $('lib').hidden = true; fillMics(); } };
 $('closeTakes').onclick = () => $('takes').hidden = true;
 window.addEventListener('beforeunload', e => { if (rec.takes.length || rec.on){ e.preventDefault(); e.returnValue = ''; } });
 
-renderText(); applySettings(); renderTakes();
+renderText(); applySettings(); renderTakes(); renderHead();
 setTimeout(() => $('hint').style.opacity = 0, 6000);
 </script>
 </body></html>
